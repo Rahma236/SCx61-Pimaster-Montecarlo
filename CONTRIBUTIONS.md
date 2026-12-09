@@ -1,5 +1,7 @@
 # Team Contributions
 
+This document describes the responsibilities and contributions of each team member in the Pi Masters Monte Carlo project.
+
 | Team Member | GitHub Handle | Contributions | Percentage |
 |---|---|---|---:|
 | Rahma Mosaad Ibrahim (Team Leader) | [Rahma236](https://github.com/Rahma236) | Project coordination, final review, LinkedIn post, and README documentation | 18% |
