@@ -1,4 +1,4 @@
-notepad README.md# Pi Masters — Distributed Monte Carlo Estimation of π
+# Pi Masters — Distributed Monte Carlo Estimation of π
 
 **A distributed Monte Carlo application that estimates π using Serial and MPI execution across a Docker-based cluster, with dynamic Master–Worker load balancing.**
 
@@ -25,7 +25,7 @@ For detailed responsibilities and contribution percentages, see [CONTRIBUTIONS.m
 
 **Running screenshot:**
 
-![Dynamic MPI execution](docs/screenshots/dynamic-mpi.png)
+![Dynamic MPI execution](docs/dynamic-mpi.png)
 
 ## 3. The Problem
 
@@ -164,27 +164,4 @@ Further details are documented in [docs/FAILURE_LOG.md](docs/FAILURE_LOG.md).
 | Technology | Version / Details |
 |---|---|
 | Operating system in Docker | Ubuntu 22.04 |
-| Python | 3.10.12 |
-| Open MPI | 4.1.2 |
-| mpi4py | 4.1.2 |
-| NumPy | 2.2.6 |
-| Docker | Docker Engine / Docker Compose |
-| Matplotlib | 3.10.9 (development dependency) |
-
-## 11. Acknowledgements
-
-This project was developed for **SCx61 Distributed Computing** at the **Faculty of Computers and Artificial Intelligence, Benha University, Fall 2026**.
-
-We would like to thank our course instructor and teaching assistant for their guidance and support.
-
-**Instructor:** Dr. Eman Mounir  
-**Teaching Assistant:** Norhan Saber
-
-The Monte Carlo experiment generates random sample points during execution; no external dataset is required.
-
-## 12. References
-
-- [MPI for Python (mpi4py) Documentation](https://mpi4py.readthedocs.io/)
-- [Open MPI Documentation](https://docs.open-mpi.org/)
-- [NumPy Documentation](https://numpy.org/doc/)
-- [Docker Documentation](https://docs.docker.com/)
+| Python | 3.10.
