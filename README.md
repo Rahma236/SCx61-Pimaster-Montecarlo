@@ -21,7 +21,7 @@ For detailed responsibilities and contribution percentages, see [CONTRIBUTIONS.m
 
 ## 2. Demo
 
-**Demo video:** [Add the uploaded video link here]
+**Demo video:** [Watch the Pi Masters Demo](https://drive.google.com/file/d/1eKtAgbusOl97OpcTK7N1a9GBodbPaE1W/view?usp=sharing)
 
 **Running screenshot:**
 
@@ -164,4 +164,26 @@ Further details are documented in [docs/FAILURE_LOG.md](docs/FAILURE_LOG.md).
 | Technology | Version / Details |
 |---|---|
 | Operating system in Docker | Ubuntu 22.04 |
-| Python | 3.10.
+| Python | 3.10.12 |
+| NumPy | 2.2.6 |
+| mpi4py | 4.1.2 |
+| Open MPI | 4.1.2 |
+| Matplotlib | 3.10.9 |
+| Docker | Docker Compose |
+| Communication | MPI |
+| Testing | Python unittest |
+
+## 11. Acknowledgements
+
+We would like to thank **Dr. Eman Mounir** for her guidance throughout the SCx61 Distributed Computing course.
+
+We also thank **TA Norhan Saber** for her support and assistance during the project.
+
+## 12. References
+
+- [Python Documentation](https://docs.python.org/3/)
+- [NumPy Documentation](https://numpy.org/doc/)
+- [mpi4py Documentation](https://mpi4py.readthedocs.io/)
+- [Open MPI Documentation](https://docs.open-mpi.org/)
+- [Docker Documentation](https://docs.docker.com/)
+- [Matplotlib Documentation](https://matplotlib.org/stable/contents.html)
