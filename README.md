@@ -91,6 +91,8 @@ docker compose down
 
 ## 6. Results
 
+### 6.1 General Benchmark Results
+
 The benchmark experiment used 10,000,000 samples, a chunk size of 500,000 for chunked execution, and three runs per configuration. The table reports median execution times.
 
 | Configuration | Median Time (seconds) |
@@ -120,6 +122,51 @@ Performance improved as the number of workers increased from 1 to 4. Increasing 
 This suggests that communication and scheduling overhead, as well as available computing resources, can limit further scaling.
 
 The measurements are from one benchmark session on the project environment. Results may vary depending on system load and execution conditions.
+
+### 6.2 Straggler Experiment: Static vs Dynamic Load Balancing
+
+This experiment demonstrates how a slow worker affects distributed execution.
+
+The experiment used:
+- 10,000,000 samples.
+- Three MPI processes distributed across `node0`, `node1`, and `node2`.
+- `node2` (Rank 2) was intentionally slowed down.
+- Dynamic batch size: 500,000 samples.
+- Three runs for each approach.
+- Median execution time used for comparison.
+
+The artificial delay was proportional to the assigned workload:
+- Static MPI: Rank 2 received approximately one-third of the samples and had a 3-second delay.
+- Dynamic MPI: Rank 2 had a 0.45-second delay per batch.
+
+**Execution Time Comparison**
+
+| Approach | Run 1 | Run 2 | Run 3 | Median |
+|---|---:|---:|---:|---:|
+| Static MPI | 3.1886 | 3.1499 | 3.1631 | **3.1631 s** |
+| Dynamic MPI | 0.5122 | 0.5526 | 0.5057 | **0.5122 s** |
+
+**Dynamic Speedup: 6.18x**
+
+Dynamic execution reduced the measured execution time by approximately 83.81% compared with the static approach.
+
+**Dynamic Batches Distribution**
+
+| Worker | Node | Number of Batches |
+|---|---|---:|
+| Rank 1 | node1 | 19 |
+| Rank 2 | node2 (slow worker) | 1 |
+| **Total** | | **20** |
+
+The Master assigned new batches to workers as they became available. The faster worker on `node1` processed 19 batches, while the intentionally slowed worker on `node2` processed only one batch.
+
+This demonstrates the main advantage of dynamic load balancing: faster workers can continue processing tasks without waiting for a slow worker to finish a large fixed workload.
+
+**Trade-off:**
+
+Dynamic scheduling introduces additional communication overhead because the Master must send tasks to workers and receive their results.
+
+The results demonstrate the behavior under this specific experimental setup; they are not a guarantee of the same speedup on every cluster.
 
 ## 7. Correctness
 
@@ -156,6 +203,7 @@ Further details are documented in [docs/FAILURE_LOG.md](docs/FAILURE_LOG.md).
 - Monte Carlo estimates are probabilistic and can vary between runs.
 - Communication and task scheduling introduce overhead, especially for small workloads.
 - Performance measurements can vary with machine load and Docker resource availability.
+- The straggler experiment uses artificial delays to simulate a slow worker.
 - The benchmark results should be repeated under controlled conditions to verify the observed scaling.
 - Future work includes testing larger sample sizes, tuning the chunk size, and evaluating additional worker configurations.
 
@@ -181,9 +229,10 @@ We also thank **TA Norhan Saber** for her support and assistance during the proj
 
 ## 12. References
 
+- [Dean & Barroso — The Tail at Scale (CACM 2013)](https://research.google/pubs/pub40801/)
+- [mpi4py Tutorial — Point-to-Point Communication](https://mpi4py.readthedocs.io/en/4.1.1/tutorial.html)
 - [Python Documentation](https://docs.python.org/3/)
 - [NumPy Documentation](https://numpy.org/doc/)
-- [mpi4py Documentation](https://mpi4py.readthedocs.io/)
 - [Open MPI Documentation](https://docs.open-mpi.org/)
 - [Docker Documentation](https://docs.docker.com/)
 - [Matplotlib Documentation](https://matplotlib.org/stable/contents.html)
