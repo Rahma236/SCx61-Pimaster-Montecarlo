@@ -1,0 +1,190 @@
+notepad README.md# Pi Masters — Distributed Monte Carlo Estimation of π
+
+**A distributed Monte Carlo application that estimates π using Serial and MPI execution across a Docker-based cluster, with dynamic Master–Worker load balancing.**
+
+## 1. Team
+
+**Course:** SCx61 Distributed Computing  
+**University:** Faculty of Computers and Artificial Intelligence, Benha University  
+**Semester:** Fall 2026
+
+| Team Member | GitHub Handle |
+|---|---|
+| Rahma Mosaad Ibrahim (Team Leader) | [@Rahma236](https://github.com/Rahma236) |
+| Rodina Abd El-Ghaffar Mohamed Soliman | [@Rodina878](https://github.com/Rodina878) |
+| Omnia Ali Mohamed Mahmoud Shaqran | [@oaly967-hue](https://github.com/oaly967-hue) |
+| Omnia Magdy Taha Mohamed | [@omnia-magdy](https://github.com/omnia-magdy) |
+| Heba Mahmoud Ahmed Mohamed | [@heba-6](https://github.com/heba-6) |
+| Rawda Ahmed Mohamed Saber | [@Rawda-Ahmed2](https://github.com/Rawda-Ahmed2) |
+
+For detailed responsibilities and contribution percentages, see [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+
+## 2. Demo
+
+**Demo video:** [Add the uploaded video link here]
+
+**Running screenshot:**
+
+![Dynamic MPI execution](docs/screenshots/dynamic-mpi.png)
+
+## 3. The Problem
+
+Estimating π with the Monte Carlo method requires generating and evaluating a large number of random points.
+
+Running the entire workload on one process can become time-consuming as the number of samples increases.
+
+This project explores distributing the workload across multiple MPI processes running in a Docker-based cluster.
+
+It also investigates dynamic task assignment to reduce worker idle time when processes finish at different speeds.
+
+## 4. Architecture
+
+![Pi Masters Architecture](docs/architecture.png)
+
+The application runs in a Docker cluster containing three nodes: `node0`, `node1`, and `node2`.
+
+MPI processes communicate to distribute work and collect partial results.
+
+In the dynamic implementation, rank 0 acts as the Master and assigns sample batches to Worker processes.
+
+Workers generate random points, evaluate whether each point falls inside the quarter circle, and return their counts.
+
+The Master receives results from available workers using `MPI.ANY_SOURCE`, assigns more work, and calculates the final π estimate.
+
+## 5. Quick Start
+
+**Requirements:**
+- Git
+- Docker Desktop with Docker Compose
+- WSL on Windows (or a compatible Linux environment)
+
+### Clone the repository
+
+```bash
+git clone https://github.com/Rahma236/SCx61-Pimaster-Montecarlo.git
+cd SCx61-Pimaster-Montecarlo
+```
+
+### Build and start the cluster
+
+```bash
+docker compose up -d --build
+```
+
+### Run the dynamic MPI implementation
+
+```bash
+make run
+```
+
+### Run the benchmarks
+
+```bash
+make bench
+```
+
+### Stop and remove the containers and network
+
+```bash
+docker compose down
+```
+
+## 6. Results
+
+The benchmark experiment used 10,000,000 samples, a chunk size of 500,000 for chunked execution, and three runs per configuration. The table reports median execution times.
+
+| Configuration | Median Time (seconds) |
+|---|---:|
+| Serial | 0.1969 |
+| Serial Chunked | 0.2710 |
+| Dynamic MPI — 1 worker | 0.2504 |
+| Dynamic MPI — 2 workers | 0.1779 |
+| Dynamic MPI — 4 workers | 0.1101 |
+| Dynamic MPI — 6 workers | 0.1084 |
+
+![Speedup Chart](docs/speedup.png)
+
+**Speedup relative to the Serial Chunked baseline:**
+
+| Workers | Speedup |
+|---:|---:|
+| 1 | 1.08x |
+| 2 | 1.52x |
+| 4 | 2.46x |
+| 6 | 2.50x |
+
+**Analysis:**
+
+Performance improved as the number of workers increased from 1 to 4. Increasing the number of workers from 4 to 6 produced only a small additional improvement.
+
+This suggests that communication and scheduling overhead, as well as available computing resources, can limit further scaling.
+
+The measurements are from one benchmark session on the project environment. Results may vary depending on system load and execution conditions.
+
+## 7. Correctness
+
+The distributed implementation estimates π using the Monte Carlo method:
+
+\[
+\pi \approx 4 \times \frac{\text{points inside the quarter circle}}{\text{total points}}
+\]
+
+The correctness tests run with three MPI processes and check that the estimated value is between 3 and 4, and within 0.02 of NumPy's π value.
+
+The test suite completed successfully in the recorded run (`OK`).
+
+Since Monte Carlo uses random sampling, the distributed estimate is expected to be close to π, not necessarily bit-for-bit identical to the serial estimate.
+
+**Run the tests with:**
+
+```bash
+docker exec pimaster-node0 bash -c "cd /app && mpirun --allow-run-as-root -x PYTHONPATH=/app -np 3 python3 tests/test_correctness.py"
+```
+
+## 8. What Broke and How We Fixed It
+
+During Docker image setup, the build failed because the requested Matplotlib version was unavailable from the package index.
+
+We separated runtime dependencies from development dependencies and used an available Matplotlib version in `requirements-dev.txt`.
+
+The Docker build then completed successfully.
+
+Further details are documented in [docs/FAILURE_LOG.md](docs/FAILURE_LOG.md).
+
+## 9. Limitations and Next Steps
+
+- Monte Carlo estimates are probabilistic and can vary between runs.
+- Communication and task scheduling introduce overhead, especially for small workloads.
+- Performance measurements can vary with machine load and Docker resource availability.
+- The benchmark results should be repeated under controlled conditions to verify the observed scaling.
+- Future work includes testing larger sample sizes, tuning the chunk size, and evaluating additional worker configurations.
+
+## 10. Tech Stack
+
+| Technology | Version / Details |
+|---|---|
+| Operating system in Docker | Ubuntu 22.04 |
+| Python | 3.10.12 |
+| Open MPI | 4.1.2 |
+| mpi4py | 4.1.2 |
+| NumPy | 2.2.6 |
+| Docker | Docker Engine / Docker Compose |
+| Matplotlib | 3.10.9 (development dependency) |
+
+## 11. Acknowledgements
+
+This project was developed for **SCx61 Distributed Computing** at the **Faculty of Computers and Artificial Intelligence, Benha University, Fall 2026**.
+
+We would like to thank our course instructor and teaching assistant for their guidance and support.
+
+**Instructor:** Dr. Eman Mounir  
+**Teaching Assistant:** Norhan Saber
+
+The Monte Carlo experiment generates random sample points during execution; no external dataset is required.
+
+## 12. References
+
+- [MPI for Python (mpi4py) Documentation](https://mpi4py.readthedocs.io/)
+- [Open MPI Documentation](https://docs.open-mpi.org/)
+- [NumPy Documentation](https://numpy.org/doc/)
+- [Docker Documentation](https://docs.docker.com/)
