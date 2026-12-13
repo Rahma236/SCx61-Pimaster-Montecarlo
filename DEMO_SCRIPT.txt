@@ -1,0 +1,49 @@
+# Pi Masters – Demo Recording Commands
+
+**1. Docker Cluster**
+```powershell
+docker compose ps
+```
+
+**2. Serial Execution**
+```powershell
+docker exec pimaster-node0 python3 /app/src/serial/pi_serial.py
+```
+
+**3. Dynamic MPI Execution**
+```powershell
+docker exec pimaster-node0 bash -c "cd /app && mpirun --allow-run-as-root --host node0:1,node1:1,node2:1 -np 3 python3 /app/src/distributed/mpi_dynamic/pi_dynamic.py"
+```
+
+**4. Dynamic Load Balancing**
+
+Open in VS Code:
+```text
+src/distributed/mpi_dynamic/pi_dynamic.py
+```
+Show `MPI.ANY_SOURCE` and explain that the master receives a result from whichever worker finishes first.
+
+**5. Benchmark Chart**
+```powershell
+python .\benchmarks\plot_speedup.py
+Start-Process .\docs\speedup.png
+```
+
+**6. Architecture**
+```powershell
+Start-Process .\docs\architecture.png
+```
+
+**7. Dynamic MPI Screenshot**
+```powershell
+Start-Process .\docs\screenshots\dynamic-mpi.png
+```
+
+**8. Correctness Tests**
+
+Run the project's verified test command only after confirming it passes.
+
+**9. Finish**
+```powershell
+docker compose down
+```
