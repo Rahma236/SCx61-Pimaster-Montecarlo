@@ -1,0 +1,40 @@
+﻿services:
+  node0:
+    build: .
+    container_name: pimaster-node0
+    hostname: node0
+    ports:
+      - "2222:22"
+    volumes:
+      - ssh-keys:/root/.ssh
+    networks:
+      - clusternet
+
+  node1:
+    build: .
+    container_name: pimaster-node1
+    hostname: node1
+    volumes:
+      - ssh-keys:/root/.ssh
+    networks:
+      - clusternet
+    depends_on:
+      - node0
+
+  node2:
+    build: .
+    container_name: pimaster-node2
+    hostname: node2
+    volumes:
+      - ssh-keys:/root/.ssh
+    networks:
+      - clusternet
+    depends_on:
+      - node0
+
+volumes:
+  ssh-keys:
+
+networks:
+  clusternet:
+    driver: bridge
