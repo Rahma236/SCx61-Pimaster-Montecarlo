@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pi Masters — Distributed Monte Carlo Estimation of π</title>
+  <meta name="description" content="Distributed Monte Carlo estimation of π using Serial and MPI execution on a Docker cluster, with dynamic Master–Worker load balancing.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><span class="brand-pi">π</span> Pi Masters</a>
+    <nav aria-label="Main">
+      <a href="#simulation">Simulation</a>
+      <a href="#results">Results</a>
+      <a href="#straggler">Straggler</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#team">Team</a>
+    </nav>
+    <a class="btn btn-small" href="https://github.com/Rahma236/SCx61-Pimaster-Montecarlo" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">SCx61 Distributed Computing · Benha University</p>
+      <h1>Estimating <span class="grad">π</span> with<br>distributed Monte Carlo</h1>
+      <p class="lead">Serial and MPI implementations running on a three-node Docker cluster, with dynamic Master–Worker load balancing that keeps fast workers busy.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#simulation">Try the simulation</a>
+        <a class="btn btn-ghost" href="https://drive.google.com/file/d/1eKtAgbusOl97OpcTK7N1a9GBodbPaE1W/view?usp=sharing" target="_blank" rel="noopener">Watch the demo ▶</a>
+      </div>
+      <ul class="stats">
+        <li><strong>2.50×</strong><span>speedup with 6 workers</span></li>
+        <li><strong>6.18×</strong><span>dynamic vs static (straggler)</span></li>
+        <li><strong>3</strong><span>Docker nodes · MPI</span></li>
+        <li><strong>10M</strong><span>samples per benchmark</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SIMULATION -->
+  <section id="simulation" class="section">
+    <div class="wrap">
+      <h2>See it work</h2>
+      <p class="section-sub">Random points land in a unit square. The share that falls inside the quarter circle approaches π/4. Here a simulated Master hands batches to Workers, as in the dynamic MPI version.</p>
+
+      <div class="sim">
+        <div class="sim-canvas card">
+          <canvas id="plot" width="600" height="600" role="img" aria-label="Monte Carlo points inside a unit square with a quarter circle"></canvas>
+        </div>
+
+        <div class="sim-panel">
+          <div class="card readout">
+            <div class="readout-label">Estimated π</div>
+            <div class="readout-value" id="piValue">—</div>
+            <div class="readout-grid">
+              <div><span>Points</span><b id="nTotal">0</b></div>
+              <div><span>Inside</span><b id="nInside">0</b></div>
+              <div><span>Abs. error</span><b id="errValue">—</b></div>
+            </div>
+            <canvas id="conv" width="400" height="110" aria-label="Convergence of the estimate toward π"></canvas>
+            <div class="conv-note">Convergence toward π (dashed line)</div>
+          </div>
+
+          <div class="card controls">
+            <div class="row">
+              <button class="btn" id="btnRun" type="button">Start</button>
+              <button class="btn btn-ghost" id="btnReset" type="button">Reset</button>
+            </div>
+            <label class="field">
+              <span>Workers <b id="workersLabel">3</b></span>
+              <input type="range" id="workers" min="1" max="6" value="3">
+            </label>
+            <label class="field">
+              <span>Speed <b id="speedLabel">400</b> pts/batch</span>
+              <input type="range" id="speed" min="50" max="3000" step="50" value="400">
+            </label>
+            <label class="check">
+              <input type="checkbox" id="slow">
+              <span>Make the last worker slow (straggler)</span>
+            </label>
+          </div>
+
+          <div class="card">
+            <div class="readout-label">Batches per worker</div>
+            <div id="workerBars" class="worker-bars"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="section alt">
+    <div class="wrap">
+      <h2>Benchmark results</h2>
+      <p class="section-sub">10,000,000 samples, chunk size 500,000, median of three runs. Lower is better.</p>
+
+      <div class="card">
+        <div class="bars" id="benchBars">
+          <div class="bar-row" data-v="0.1969"><span class="bar-name">Serial</span><div class="bar-track"><div class="bar-fill muted"></div></div><span class="bar-val">0.1969 s</span></div>
+          <div class="bar-row" data-v="0.2710"><span class="bar-name">Serial chunked</span><div class="bar-track"><div class="bar-fill muted"></div></div><span class="bar-val">0.2710 s</span></div>
+          <div class="bar-row" data-v="0.2504"><span class="bar-name">Dynamic · 1 worker</span><div class="bar-track"><div class="bar-fill"></div></div><span class="bar-val">0.2504 s</span></div>
+          <div class="bar-row" data-v="0.1779"><span class="bar-name">Dynamic · 2 workers</span><div class="bar-track"><div class="bar-fill"></div></div><span class="bar-val">0.1779 s</span></div>
+          <div class="bar-row" data-v="0.1101"><span class="bar-name">Dynamic · 4 workers</span><div class="bar-track"><div class="bar-fill"></div></div><span class="bar-val">0.1101 s</span></div>
+          <div class="bar-row" data-v="0.1084"><span class="bar-name">Dynamic · 6 workers</span><div class="bar-track"><div class="bar-fill"></div></div><span class="bar-val">0.1084 s</span></div>
+        </div>
+      </div>
+
+      <div class="speedups">
+        <div class="card mini"><b>1.08×</b><span>1 worker</span></div>
+        <div class="card mini"><b>1.52×</b><span>2 workers</span></div>
+        <div class="card mini"><b>2.46×</b><span>4 workers</span></div>
+        <div class="card mini hi"><b>2.50×</b><span>6 workers</span></div>
+      </div>
+      <p class="note">Speedup is relative to the Serial Chunked baseline. Gains flatten beyond 4 workers because of communication and scheduling overhead. Measured in one session; results vary with system load.</p>
+    </div>
+  </section>
+
+  <!-- STRAGGLER -->
+  <section id="straggler" class="section">
+    <div class="wrap">
+      <h2>Static vs dynamic load balancing</h2>
+      <p class="section-sub">One worker (rank 2 on <code>node2</code>) was slowed on purpose. Static MPI waits for it. Dynamic MPI routes around it.</p>
+
+      <div class="versus">
+        <div class="card vs-card">
+          <div class="vs-tag bad">Static MPI</div>
+          <div class="vs-time">3.16<small> s</small></div>
+          <div class="vs-bar"><div class="vs-fill bad" style="--w:100%"></div></div>
+          <p>Rank 2 got a fixed third of the samples and everyone waited for it.</p>
+        </div>
+        <div class="vs-mid"><b>6.18×</b><span>faster</span></div>
+        <div class="card vs-card">
+          <div class="vs-tag good">Dynamic MPI</div>
+          <div class="vs-time">0.51<small> s</small></div>
+          <div class="vs-bar"><div class="vs-fill good" style="--w:16.2%"></div></div>
+          <p>Fast workers kept pulling new batches while the slow one worked.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="readout-label">Dynamic batches distribution (20 batches)</div>
+        <div class="batches" aria-label="Rank 1 processed 19 batches, Rank 2 processed 1 batch">
+          <span class="cell r1"></span><span class="cell r1"></span><span class="cell r1"></span><span class="cell r1"></span><span class="cell r1"></span>
+          <span class="cell r1"></span><span class="cell r1"></span><span class="cell r1"></span><span class="cell r1"></span><span class="cell r1"></span>
+          <span class="cell r1"></span><span class="cell r1"></span><span class="cell r1"></span><span class="cell r1"></span><span class="cell r1"></span>
+          <span class="cell r1"></span><span class="cell r1"></span><span class="cell r1"></span><span class="cell r1"></span><span class="cell r2"></span>
+        </div>
+        <div class="legend">
+          <span><i class="dot r1"></i>Rank 1 · node1 · 19 batches</span>
+          <span><i class="dot r2"></i>Rank 2 · node2 (slow) · 1 batch</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture" class="section alt">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <div class="arch">
+        <ol class="steps">
+          <li><b>Master</b> (rank 0) splits the work into sample batches.</li>
+          <li><b>Workers</b> generate random points and count those inside the quarter circle.</li>
+          <li>The Master receives results with <code>MPI.ANY_SOURCE</code> and immediately sends the next batch to whoever finished.</li>
+          <li>Total hits give the final estimate: <code>π ≈ 4 × inside / total</code>.</li>
+        </ol>
+        <figure class="card">
+          <img src="architecture.png" alt="Pi Masters architecture diagram" loading="lazy">
+        </figure>
+      </div>
+      <div class="chips">
+        <span>Python 3.10</span><span>NumPy</span><span>mpi4py</span><span>Open MPI</span><span>Docker Compose</span><span>Ubuntu 22.04</span><span>unittest</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team" class="section">
+    <div class="wrap">
+      <h2>The team</h2>
+      <div class="team">
+        <a class="card person" href="https://github.com/Rahma236" target="_blank" rel="noopener"><div class="avatar">RM</div><h3>Rahma Mosaad Ibrahim</h3><p class="role">Team Leader · Coordination &amp; README</p><span class="pct">18%</span></a>
+        <a class="card person" href="https://github.com/Rodina878" target="_blank" rel="noopener"><div class="avatar">RA</div><h3>Rodina Abd El-Ghaffar</h3><p class="role">Docker &amp; Infrastructure</p><span class="pct">17%</span></a>
+        <a class="card person" href="https://github.com/oaly967-hue" target="_blank" rel="noopener"><div class="avatar">OS</div><h3>Omnia Ali Shaqran</h3><p class="role">Repo Setup &amp; Serial Baseline</p><span class="pct">17%</span></a>
+        <a class="card person" href="https://github.com/omnia-magdy" target="_blank" rel="noopener"><div class="avatar">OM</div><h3>Omnia Magdy Taha</h3><p class="role">Static MPI</p><span class="pct">16%</span></a>
+        <a class="card person" href="https://github.com/heba-6" target="_blank" rel="noopener"><div class="avatar">HM</div><h3>Heba Mahmoud Ahmed</h3><p class="role">Dynamic Master–Worker</p><span class="pct">16%</span></a>
+        <a class="card person" href="https://github.com/Rawda-Ahmed2" target="_blank" rel="noopener"><div class="avatar">RS</div><h3>Rawda Ahmed Mohamed</h3><p class="role">Testing &amp; Benchmarking</p><span class="pct">16%</span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>SCx61 Distributed Computing · Faculty of Computers and Artificial Intelligence, Benha University · Fall 2026</p>
+    <p>Thanks to Dr. Eman Mounir and TA Norhan Saber.</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
