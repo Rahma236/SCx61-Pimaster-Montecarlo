@@ -12,7 +12,7 @@
 |---|---|---|---|---:|
 | Rahma Mosaad Ibrahim (Team Leader) | [@Rahma236](https://github.com/Rahma236) | Project Coordinator & Team Leader | Project coordination, Final review, LinkedIn post & README | 18% |
 | Rodina Abd El-Ghaffar Mohamed Soliman | [@Rodina878](https://github.com/Rodina878) | Docker & Infrastructure Developer | Docker cluster setup (`Dockerfile`, `docker-compose.yml`) | 17% |
-| Omnia Ali Mohamed Mahmoud Shaqran | [@oaly967-hue](https://github.com/oaly967-hue) | Repository Setup & Serial Developer | Repo setup, Serial baseline (`src/serial/`) | 17% |
+| Omnia Ali Mohamed Mahmoud Shaqran | [@oaly967-hue](https://github.com/oaly967-hue) |  Serial Developer | Serial baseline (`src/serial/`) | 17% |
 | Omnia Magdy Taha Mohamed | [@omnia-magdy](https://github.com/omnia-magdy) | Static MPI Developer | Static MPI implementation (`src/distributed/`) | 16% |
 | Heba Mahmoud Ahmed Mohamed | [@heba-6](https://github.com/heba-6) | Dynamic Master–Worker Developer | Dynamic Master-Worker extension (`MPI.ANY_SOURCE`) | 16% |
 | Rawda Ahmed Mohamed Saber | [@Rawda-Ahmed2](https://github.com/Rawda-Ahmed2) | Testing & Benchmarking Engineer | Correctness tests, Benchmarking, Failure log & Slides (`tests/`, `benchmarks/`, `docs/`) | 16% |
